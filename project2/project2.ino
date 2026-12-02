@@ -7,7 +7,7 @@ const int SPEAKER_PIN = 6;
 const int MAX_LEVEL = 20;
 
 void generate_sequence(int sequence[], int length) {
-  int buttons[2] = {L_BUTTON_PIN, R_BUTTON_PIN};
+  int buttons[2] = { L_BUTTON_PIN, R_BUTTON_PIN };
   sequence[length - 1] = buttons[random(2)];
 }
 
@@ -27,9 +27,14 @@ void player_turn(int sequence[], int length) {
   int turn = 0;
 
   while (turn < length) {
-    if (button_pressed) {
-      sequence[turn] = (left_pressed) ? L_BUTTON_PIN : R_BUTTON_PIN;
-      turn++;
+    if (digitalRead(L_BUTTON_PIN) == HIGH) {
+      sequence[turn++] = L_BUTTON_PIN;
+      delay(50);                                    
+      while (digitalRead(L_BUTTON_PIN) == HIGH) {};  // Safeguard
+    } else if (digitalRead(R_BUTTON_PIN) == HIGH) {
+      sequence[turn++] = R_BUTTON_PIN;
+      delay(50);
+      while (digitalRead(R_BUTTON_PIN) == HIGH) {}; // Safeguard
     }
   }
 }
@@ -56,7 +61,6 @@ void print_sequences(int player_sequence[], int game_sequence[], int length) {
   Serial.println("Player sequence: ");
   Serial.println(player_string);
   Serial.println("\n");
-
 }
 
 void generate_string(char str[], int seq[], int length) {
