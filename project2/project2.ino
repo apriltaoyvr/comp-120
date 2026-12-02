@@ -29,12 +29,12 @@ void player_turn(int sequence[], int length) {
   while (turn < length) {
     if (digitalRead(L_BUTTON_PIN) == HIGH) {
       sequence[turn++] = L_BUTTON_PIN;
-      delay(50);                                    
+      delay(50);
       while (digitalRead(L_BUTTON_PIN) == HIGH) {};  // Safeguard
     } else if (digitalRead(R_BUTTON_PIN) == HIGH) {
       sequence[turn++] = R_BUTTON_PIN;
       delay(50);
-      while (digitalRead(R_BUTTON_PIN) == HIGH) {}; // Safeguard
+      while (digitalRead(R_BUTTON_PIN) == HIGH) {};  // Safeguard
     }
   }
 }
@@ -48,22 +48,22 @@ bool compare_seqs(int correct[], int player[], int length) {
 }
 
 void print_sequences(int player_sequence[], int game_sequence[], int length) {
-  char game_string[length];
-  char player_string[length];
+  char game_string[length + 1];
+  char player_string[length + 1];
 
   generate_string(game_string, game_sequence[], length);
   generate_string(player_string, player_sequence[], length);
 
-  Serial.println("LED sequence: ");
+  Serial.print("LED sequence: ");
   Serial.println(game_string);
-  Serial.println("\n");
 
-  Serial.println("Player sequence: ");
+  Serial.print("Player sequence: ");
   Serial.println(player_string);
-  Serial.println("\n");
 }
 
 void generate_string(char str[], int seq[], int length) {
+  str[length] = '\0';
+
   for (int i = 0; i < length; ++i) {
     str[i] = (seq[i] == L_BUTTON_PIN) ? 'L' : 'R';
   }
@@ -80,7 +80,7 @@ void setup() {
   randomSeed(analogRead(A0));
 
   int level = 1;
-  Serial.println("Game starting...\n");
+  Serial.println("Game starting...");
 }
 
 void loop() {
@@ -90,9 +90,8 @@ void loop() {
 
   generate_sequence(game_sequence, level);
 
-  Serial.println("Level ");
+  Serial.print("Level ");
   Serial.println(level);
-  Serial.println("\n");
   delay(800);
 
   show_sequence(game_sequence, level);
@@ -103,12 +102,10 @@ void loop() {
 
   if (player_won) {
     level++;
-    System.println("Correct! Moving onto Level ");
+    System.print("Correct! Moving onto Level ");
     System.println(level);
-    Serial.println("\n");
   } else {
     level = 1;
     System.println("Wrong! Game Over!");
-    Serial.println("\n");
   }
 }
