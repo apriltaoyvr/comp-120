@@ -1,14 +1,18 @@
+// Global variables
+// Pins
 const int L_LED_PIN = 13;
 const int R_LED_PIN = 11;
 const int L_BUTTON_PIN = 2;
 const int R_BUTTON_PIN = 4;
 const int SPEAKER_PIN = 6;
 
+// Level
 const int MAX_LEVEL = 20;
 int game_sequence[MAX_LEVEL];
 int player_sequence[MAX_LEVEL];
 int level = 1;
 
+// Game sequence logic
 void generate_sequence(int sequence[], int length) {
   int buttons[2] = { L_BUTTON_PIN, R_BUTTON_PIN };
   sequence[length - 1] = buttons[random(2)];
@@ -24,6 +28,7 @@ void show_sequence(int sequence[], int length) {
   }
 }
 
+// Player logic
 void player_turn(int sequence[], int length) {
   int turn = 0;
 
@@ -33,7 +38,7 @@ void player_turn(int sequence[], int length) {
 
       // Safeguard against a press being detected as multiple presses
       delay(50);
-      while (digitalRead(L_BUTTON_PIN) == HIGH) {};  
+      while (digitalRead(L_BUTTON_PIN) == HIGH) {};
       delay(50);
     } else if (digitalRead(R_BUTTON_PIN) == HIGH) {
       sequence[turn++] = R_BUTTON_PIN;
@@ -54,6 +59,7 @@ bool compare_seqs(int correct[], int player[], int length) {
   return true;
 }
 
+// Game result logic
 void generate_string(char str[], int seq[], int length) {
   str[length] = '\0';
 
