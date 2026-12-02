@@ -13,16 +13,16 @@ const int SPEAKER_PIN = 6;
 const int MAX_LEVEL = 20;
 
 // Speaker
-const int NOTE_G4 = 392;  
-const int NOTE_C4 = 262;  
-const int NOTE_C5 = 523;  
-const int NOTE_D5 = 587;  
-const int NOTE_E5 = 659;  
+const int NOTE_G4 = 392;
+const int NOTE_C4 = 262;
+const int NOTE_C5 = 523;
+const int NOTE_D5 = 587;
+const int NOTE_E5 = 659;
 const int NOTE_F5 = 698;
-const int NOTE_G5 = 784;  
+const int NOTE_G5 = 784;
 const int NOTE_A5 = 880;
-const int NOTE_C6 = 1047; 
-const int NOTE_E6 = 1319; 
+const int NOTE_C6 = 1047;
+const int NOTE_E6 = 1319;
 
 const int TWINKLE[] = {
   NOTE_C5, NOTE_C5, NOTE_G5, NOTE_G5, NOTE_A5, NOTE_A5, NOTE_G5,
@@ -40,7 +40,7 @@ const int TWINKLE[] = {
 // Speaker logic
 void play_note(int frequency, int duration_ms) {
   tone(SPEAKER_PIN, frequency, duration_ms);
-  delay(duration_ms + 30);  
+  delay(duration_ms + 30);
 }
 
 void play_intro_tune() {
@@ -54,7 +54,7 @@ void player_win_tune() {
   play_note(NOTE_C5, 150);
   play_note(NOTE_E5, 150);
   play_note(NOTE_G5, 150);
-  play_note(NOTE_C6, 400); 
+  play_note(NOTE_C6, 400);
 }
 
 void play_lose_tune() {
@@ -62,12 +62,23 @@ void play_lose_tune() {
   play_note(NOTE_E5, 200);
   play_note(NOTE_C5, 200);
   play_note(NOTE_G4, 200);
-  play_note(NOTE_C4, 600);  
+  play_note(NOTE_C4, 600);
 }
 
 void play_turn_cue() {
   play_note(NOTE_C6, 100);
   play_note(NOTE_E6, 140);
+}
+
+// Convenience functions
+int button_to_led(int button) {
+  return (button == L_BUTTON_PIN) ? L_LED_PIN : R_LED_PIN;
+}
+
+int read_button() {
+  if (digitalRead(L_BUTTON_PIN) == HIGH) return L_BUTTON_PIN;
+  if (digitalRead(R_BUTTON_PIN) == HIGH) return R_BUTTON_PIN;
+  return 0;
 }
 
 // Game sequence logic
@@ -78,8 +89,9 @@ void generate_sequence(int sequence[], int length) {
 
 void show_sequence(int sequence[], int length) {
   for (int i = 0; i < length; i++) {
-    int led = (sequence[i] == L_BUTTON_PIN) ? L_LED_PIN : R_LED_PIN;
+    int led = button_to_led(sequence[i]);
     // int note = (sequence[i] == L_BUTTON_PIN) ? NOTE_C5 : NOTE_C6;
+
     digitalWrite(led, HIGH);
     // play_note(note, 150);
     tone(SPEAKER_PIN, TWINKLE[i], 250);
@@ -90,12 +102,6 @@ void show_sequence(int sequence[], int length) {
 }
 
 // Player logic
-int read_button() {
-  if (digitalRead(L_BUTTON_PIN) == HIGH) return L_BUTTON_PIN;
-  if (digitalRead(R_BUTTON_PIN) == HIGH) return R_BUTTON_PIN;
-  return 0;
-}
-
 bool player_turn(int player_seq[], const int game_seq[], int length, int &inputs) {
   inputs = 0;
   unsigned long step_start = millis();
@@ -111,15 +117,22 @@ bool player_turn(int player_seq[], const int game_seq[], int length, int &inputs
 
     player_seq[inputs] = pressed;
 
+    int led = button_to_led(pressed);
+    digitalWrite(led, HIGH);
+
     if (pressed != game_seq[inputs]) {
       inputs++;
       play_note(200, 400);
       while (digitalRead(pressed) == HIGH) {}  // Safeguard
       delay(50);
-      return false;  
+
+      digitalWrite(led, LOW);
+      return false;
     }
 
     tone(SPEAKER_PIN, TWINKLE[inputs], 200);
+    digitalWrite(led, LOW);
+
     inputs++;
     delay(50);
     while (digitalRead(pressed) == HIGH) {}
@@ -132,7 +145,7 @@ bool player_turn(int player_seq[], const int game_seq[], int length, int &inputs
 }
 
 // Game result logic
-void generate_string(char str[], const int seq[], int length) {  
+void generate_string(char str[], const int seq[], int length) {
   str[length] = '\0';
 
   for (int i = 0; i < length; ++i) {
@@ -143,7 +156,7 @@ void generate_string(char str[], const int seq[], int length) {
 void print_sequences(const int player_seq[], const int game_seq[], int game_len, int player_len) {
   char game_string[MAX_LEVEL + 1];
   char player_string[MAX_LEVEL + 1];
-  
+
   generate_string(game_string, game_seq, game_len);
   generate_string(player_string, player_seq, player_len);
 
@@ -210,6 +223,7 @@ void loop() {
   // Player turn
   int inputs;
   bool is_won = player_turn(player_seq, game_seq, level, inputs);
+  delay(1000);
 
   // End of round
   finish_round(is_won, level);
