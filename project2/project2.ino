@@ -225,9 +225,10 @@ void loop() {
   bool is_won = player_turn(player_seq, game_seq, level, inputs);
   delay(1000);
 
-  // End of round
-  finish_round(is_won, level);
   print_sequences(player_seq, game_seq, level, inputs);
 
+  finish_round(is_won, level);
+
+  delay(1000);
   delay(1000);
 }
