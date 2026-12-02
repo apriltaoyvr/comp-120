@@ -13,9 +13,11 @@ void generate_sequence(int sequence[], int length) {
 
 void show_sequence(int sequence[], int length) {
   for (int i = 0; i < length; i++) {
-    digitalWrite(sequence[i], HIGH);
+    int led = (sequence[i] == L_BUTTON_PIN) ? L_LED_PIN : R_LED_PIN;
+    digitalWrite(led, HIGH);
     delay(250);
-    digitalWrite(sequence[i], LOW);
+    digitalWrite(led, LOW);
+    delay(150);
   }
 }
 
