@@ -4,7 +4,7 @@
 
 An Arduino Uno project for playing Simon Says by April Tao and Matthias Kriman Ferrari for COMP 120. Simon Says is a memory game where a player must remember a sequence of sounds/lights and repeat them using the buttons. 
 
-[Simulation and diagram available on Tinkercad](https://www.tinkercad.com/things/22nnSEWxIXm-simon-says).
+[Simulation and diagram available on Tinkercad](https://www.tinkercad.com/things/ghYEF92IW6a-simon-says-real?sharecode=zjzLb3cPQN5TniulVLvnRaZwyIWn3DA_frfLQ2J1Tvk)
 
 ## Game Instructions
 
