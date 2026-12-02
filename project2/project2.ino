@@ -82,19 +82,19 @@ int read_button() {
 }
 
 // Game sequence logic
-void generate_sequence(int sequence[], int length) {
-  static const int buttons[2] = { L_BUTTON_PIN, R_BUTTON_PIN };
+void extend_sequence(int sequence[], int length) {
+  const int buttons[2] = { L_BUTTON_PIN, R_BUTTON_PIN };
   sequence[length - 1] = buttons[random(2)];
 }
 
-void show_sequence(int sequence[], int length) {
+void show_sequence(const int sequence[], int length) {
   for (int i = 0; i < length; i++) {
     int led = button_to_led(sequence[i]);
     // int note = (sequence[i] == L_BUTTON_PIN) ? NOTE_C5 : NOTE_C6;
 
     digitalWrite(led, HIGH);
     // play_note(note, 150);
-    tone(SPEAKER_PIN, TWINKLE[i], 250);
+    play_note(TWINKLE[i], 250);
     delay(250);
     digitalWrite(led, LOW);
     delay(150);
@@ -130,7 +130,7 @@ bool player_turn(int player_seq[], const int game_seq[], int length, int &inputs
       return false;
     }
 
-    tone(SPEAKER_PIN, TWINKLE[inputs], 200);
+    play_note(TWINKLE[inputs], 200);
     digitalWrite(led, LOW);
 
     inputs++;
@@ -146,7 +146,7 @@ bool player_turn(int player_seq[], const int game_seq[], int length, int &inputs
 
 // Game result logic
 void generate_string(char str[], const int seq[], int length) {
-  str[length + 1] = '\0';
+  str[length] = '\0';
 
   for (int i = 0; i < length; ++i) {
     str[i] = (seq[i] == L_BUTTON_PIN) ? 'L' : 'R';
@@ -210,7 +210,7 @@ void loop() {
   static int level = 1;
 
   // Start of turn
-  generate_sequence(game_seq, level);
+  extend_sequence(game_seq, level);
 
   Serial.print("Level ");
   Serial.println(level);
@@ -229,6 +229,5 @@ void loop() {
 
   finish_round(is_won, level);
 
-  delay(1000);
   delay(1000);
 }
