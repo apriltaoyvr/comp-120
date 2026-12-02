@@ -157,10 +157,10 @@ void print_sequences(const int player_seq[], const int game_seq[], int game_len,
   Serial.println(player_string);
 }
 
-void finish_round(int level, bool is_won) {
+void finish_round(bool is_won) {
   if (is_won && level < MAX_LEVEL) {
-    level++;
     player_win_tune();
+    level++;
     Serial.print("Correct! Moving onto Level ");
     Serial.println(level);
   } else {
@@ -168,9 +168,9 @@ void finish_round(int level, bool is_won) {
       play_intro_tune();
       Serial.println("You win! Max level reached. Restarting.");
     } else {
+      play_lose_tune();
       Serial.println("Game Over!");
       delay(300);
-      play_lose_tune();
     }
     level = 1;
   }
@@ -204,17 +204,16 @@ void loop() {
   delay(800);
 
   show_sequence(game_seq, level);
-  delay(300);
+  delay(500);
   play_turn_cue();
 
   // Player turn
   int inputs;
   bool is_won = player_turn(player_seq, game_seq, level, inputs);
-  player_turn(player_seq, game_seq, level, inputs);
 
   // End of round
+  finish_round(is_won);
   print_sequences(player_seq, game_seq, level, inputs);
-  finish_round(level, is_won);
 
   delay(1000);
 }
