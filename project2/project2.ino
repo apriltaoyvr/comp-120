@@ -11,12 +11,8 @@ const int SPEAKER_PIN = 6;
 
 // Level
 const int MAX_LEVEL = 20;
-int game_seq[MAX_LEVEL];
-int player_seq[MAX_LEVEL];
-int level = 1;
 
 // Speaker
-const int NOTE_WRONG = 200;
 const int NOTE_G4 = 392;  
 const int NOTE_C4 = 262;  
 const int NOTE_C5 = 523;  
@@ -76,7 +72,7 @@ void play_turn_cue() {
 
 // Game sequence logic
 void generate_sequence(int sequence[], int length) {
-  int buttons[2] = { L_BUTTON_PIN, R_BUTTON_PIN };
+  static const int buttons[2] = { L_BUTTON_PIN, R_BUTTON_PIN };
   sequence[length - 1] = buttons[random(2)];
 }
 
@@ -117,7 +113,7 @@ bool player_turn(int player_seq[], const int game_seq[], int length, int &inputs
 
     if (pressed != game_seq[inputs]) {
       inputs++;
-      play_note(NOTE_WRONG, 400);
+      play_note(200, 400);
       while (digitalRead(pressed) == HIGH) {}  // Safeguard
       delay(50);
       return false;  
@@ -157,7 +153,7 @@ void print_sequences(const int player_seq[], const int game_seq[], int game_len,
   Serial.println(player_string);
 }
 
-void finish_round(bool is_won) {
+void finish_round(bool is_won, int &level) {
   if (is_won && level < MAX_LEVEL) {
     player_win_tune();
     level++;
@@ -196,6 +192,10 @@ void setup() {
 }
 
 void loop() {
+  static int game_seq[MAX_LEVEL];
+  static int player_seq[MAX_LEVEL];
+  static int level = 1;
+
   // Start of turn
   generate_sequence(game_seq, level);
 
@@ -212,7 +212,7 @@ void loop() {
   bool is_won = player_turn(player_seq, game_seq, level, inputs);
 
   // End of round
-  finish_round(is_won);
+  finish_round(is_won, level);
   print_sequences(player_seq, game_seq, level, inputs);
 
   delay(1000);
