@@ -146,7 +146,7 @@ bool player_turn(int player_seq[], const int game_seq[], int length, int &inputs
 
 // Game result logic
 void generate_string(char str[], const int seq[], int length) {
-  str[length] = '\0';
+  str[length + 1] = '\0';
 
   for (int i = 0; i < length; ++i) {
     str[i] = (seq[i] == L_BUTTON_PIN) ? 'L' : 'R';
