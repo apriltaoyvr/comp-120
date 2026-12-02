@@ -102,14 +102,18 @@ int read_button() {
 
 bool player_turn(int player_seq[], const int game_seq[], int length, int &inputs) {
   inputs = 0;
+  unsigned long step_start = millis();
 
   while (inputs < length) {
+    if (millis() - step_start >= 3000) {
+      Serial.println("Timed out!");
+      return false;
+    }
+
     int pressed = read_button();
     if (pressed == 0) continue;
 
     player_seq[inputs] = pressed;
-    // play_note(NOTE_C5, 150);
-    // play_note(NOTE_C6, 150);
 
     if (pressed != game_seq[inputs]) {
       inputs++;
@@ -124,6 +128,8 @@ bool player_turn(int player_seq[], const int game_seq[], int length, int &inputs
     delay(50);
     while (digitalRead(pressed) == HIGH) {}
     delay(50);
+
+    step_start = millis();
   }
 
   return true;
@@ -162,7 +168,7 @@ void finish_round(int level, bool is_won) {
       play_intro_tune();
       Serial.println("You win! Max level reached. Restarting.");
     } else {
-      Serial.println("Wrong! Game Over!");
+      Serial.println("Game Over!");
       delay(300);
       play_lose_tune();
     }
