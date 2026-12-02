@@ -4,12 +4,11 @@ const int L_BUTTON_PIN = 2;
 const int R_BUTTON_PIN = 4;
 const int SPEAKER_PIN = 6;
 
-void generate_sequence(int sequence[], int length) {
-  int buttons[2] = {L_LED_PIN, R_LED_PIN};
+const int MAX_LEVEL = 20;
 
-  for (int i = 0; i < length - 1; i++) {
-      sequence[i] = buttons[rand(2)];
-  }
+void generate_sequence(int sequence[], int length) {
+  int buttons[2] = {L_BUTTON_PIN, R_BUTTON_PIN};
+  sequence[length - 1] = buttons[random(2)];
 }
 
 void show_sequence(int sequence[], int length) {
@@ -77,12 +76,12 @@ void setup() {
   randomSeed(analogRead(A0));
 
   int level = 1;
-  Serial.println("Game starting...");
+  Serial.println("Game starting...\n");
 }
 
 void loop() {
-  int game_sequence[level];
-  int player_sequence[level];
+  int game_sequence[MAX_LEVEL];
+  int player_sequence[MAX_LEVEL];
   bool player_won;
 
   generate_sequence(game_sequence, level);
@@ -102,8 +101,10 @@ void loop() {
     level++;
     System.println("Correct! Moving onto Level ");
     System.println(level);
+    Serial.println("\n");
   } else {
     level = 1;
     System.println("Wrong! Game Over!");
+    Serial.println("\n");
   }
 }
