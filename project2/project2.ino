@@ -1,4 +1,7 @@
+// ============================================================
 // Global variables
+// ============================================================
+
 // Pins
 const int L_LED_PIN = 13;
 const int R_LED_PIN = 11;
@@ -8,20 +11,21 @@ const int SPEAKER_PIN = 6;
 
 // Level
 const int MAX_LEVEL = 20;
-int game_sequence[MAX_LEVEL];
-int player_sequence[MAX_LEVEL];
+int game_seq[MAX_LEVEL];
+int player_seq[MAX_LEVEL];
 int level = 1;
 
 // Speaker
+const int NOTE_WRONG = 200;
 const int NOTE_G4 = 392;  
 const int NOTE_C4 = 262;  
-const int NOTE_C5 = 523;  // Left
+const int NOTE_C5 = 523;  
 const int NOTE_D5 = 587;  
 const int NOTE_E5 = 659;  
 const int NOTE_F5 = 698;
-const int NOTE_G5 = 784;  // Player Turn
+const int NOTE_G5 = 784;  
 const int NOTE_A5 = 880;
-const int NOTE_C6 = 1047; // Right
+const int NOTE_C6 = 1047; 
 const int NOTE_E6 = 1319; 
 
 const int TWINKLE[] = {
@@ -33,9 +37,11 @@ const int TWINKLE[] = {
   NOTE_F5, NOTE_F5, NOTE_E5, NOTE_E5, NOTE_D5, NOTE_D5, NOTE_C5
 };
 
-const int TWINKLE_LENGTH = sizeof(TWINKLE) / sizeof(TWINKLE[0]);
-int melody_pos = 0;
+// ============================================================
+// Functions
+// ============================================================
 
+// Speaker logic
 void play_note(int frequency, int duration_ms) {
   tone(SPEAKER_PIN, frequency, duration_ms);
   delay(duration_ms + 30);  
@@ -88,44 +94,43 @@ void show_sequence(int sequence[], int length) {
 }
 
 // Player logic
-void player_turn(int sequence[], int length) {
-  int turn = 0;
-
-  while (turn < length) {
-    if (digitalRead(L_BUTTON_PIN) == HIGH) {
-      sequence[turn] = L_BUTTON_PIN;
-      // play_note(NOTE_C5, 150);
-      tone(SPEAKER_PIN, TWINKLE[turn], 200);
-      turn++;
-
-      // Safeguard
-      delay(50);
-      while (digitalRead(L_BUTTON_PIN) == HIGH) {}
-      delay(50);
-    } else if (digitalRead(R_BUTTON_PIN) == HIGH) {
-      sequence[turn] = R_BUTTON_PIN;
-      // play_note(NOTE_C6, 150);
-      tone(SPEAKER_PIN, TWINKLE[turn], 200);
-      turn++;
-
-      // Safeguard
-      delay(50);
-      while (digitalRead(R_BUTTON_PIN) == HIGH) {}
-      delay(50);
-    }
-  }
+int read_button() {
+  if (digitalRead(L_BUTTON_PIN) == HIGH) return L_BUTTON_PIN;
+  if (digitalRead(R_BUTTON_PIN) == HIGH) return R_BUTTON_PIN;
+  return 0;
 }
 
-bool compare_seqs(int correct[], int player[], int length) {
-  for (int i = 0; i < length; ++i) {
-    if (correct[i] != player[i]) return false;
+bool player_turn(int player_seq[], const int game_seq[], int length, int &inputs) {
+  inputs = 0;
+
+  while (inputs < length) {
+    int pressed = read_button();
+    if (pressed == 0) continue;
+
+    player_seq[inputs] = pressed;
+    // play_note(NOTE_C5, 150);
+    // play_note(NOTE_C6, 150);
+
+    if (pressed != game_seq[inputs]) {
+      inputs++;
+      play_note(NOTE_WRONG, 400);
+      while (digitalRead(pressed) == HIGH) {}  // Safeguard
+      delay(50);
+      return false;  
+    }
+
+    tone(SPEAKER_PIN, TWINKLE[inputs], 200);
+    inputs++;
+    delay(50);
+    while (digitalRead(pressed) == HIGH) {}
+    delay(50);
   }
 
   return true;
 }
 
 // Game result logic
-void generate_string(char str[], int seq[], int length) {
+void generate_string(char str[], const int seq[], int length) {  
   str[length] = '\0';
 
   for (int i = 0; i < length; ++i) {
@@ -133,19 +138,41 @@ void generate_string(char str[], int seq[], int length) {
   }
 }
 
-void print_sequences(int player_sequence[], int game_sequence[], int length) {
+void print_sequences(const int player_seq[], const int game_seq[], int game_len, int player_len) {
   char game_string[MAX_LEVEL + 1];
   char player_string[MAX_LEVEL + 1];
-
-  generate_string(game_string, game_sequence, length);
-  generate_string(player_string, player_sequence, length);
+  
+  generate_string(game_string, game_seq, game_len);
+  generate_string(player_string, player_seq, player_len);
 
   Serial.print("LED sequence: ");
   Serial.println(game_string);
-
   Serial.print("Player sequence: ");
   Serial.println(player_string);
 }
+
+void finish_round(int level, bool is_won) {
+  if (is_won && level < MAX_LEVEL) {
+    level++;
+    player_win_tune();
+    Serial.print("Correct! Moving onto Level ");
+    Serial.println(level);
+  } else {
+    if (is_won) {
+      play_intro_tune();
+      Serial.println("You win! Max level reached. Restarting.");
+    } else {
+      Serial.println("Wrong! Game Over!");
+      delay(300);
+      play_lose_tune();
+    }
+    level = 1;
+  }
+}
+
+// ============================================================
+// Main stuff
+// ============================================================
 
 void setup() {
   pinMode(L_LED_PIN, OUTPUT);
@@ -163,31 +190,25 @@ void setup() {
 }
 
 void loop() {
-  generate_sequence(game_sequence, level);
+  // Start of turn
+  generate_sequence(game_seq, level);
 
   Serial.print("Level ");
   Serial.println(level);
+  delay(800);
 
-  show_sequence(game_sequence, level);
-  delay(1500);
-
+  show_sequence(game_seq, level);
+  delay(300);
   play_turn_cue();
-  player_turn(player_sequence, level);
-  delay(1500);
 
-  bool player_won = compare_seqs(player_sequence, game_sequence, level);
+  // Player turn
+  int inputs;
+  bool is_won = player_turn(player_seq, game_seq, level, inputs);
+  player_turn(player_seq, game_seq, level, inputs);
 
-  print_sequences(player_sequence, game_sequence, level);
+  // End of round
+  print_sequences(player_seq, game_seq, level, inputs);
+  finish_round(level, is_won);
 
-  if (player_won && level < MAX_LEVEL) {
-    level++;
-    player_win_tune();
-    Serial.print("Correct! Moving onto Level ");
-    Serial.println(level);
-  } else {
-    play_lose_tune();
-    Serial.println(player_won ? "You win! Max level reached. Restarting." : "Wrong! Game Over!");
-    level = 1;
-  }
-  delay(2000);
+  delay(1000);
 }
