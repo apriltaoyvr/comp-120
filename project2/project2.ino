@@ -65,11 +65,6 @@ void play_lose_tune() {
   play_note(NOTE_C4, 600);
 }
 
-void play_turn_cue() {
-  play_note(NOTE_C6, 100);
-  play_note(NOTE_E6, 140);
-}
-
 // Convenience functions
 int button_to_led(int button) {
   return (button == L_BUTTON_PIN) ? L_LED_PIN : R_LED_PIN;
@@ -98,6 +93,16 @@ void show_sequence(const int sequence[], int length) {
     delay(250);
     digitalWrite(led, LOW);
     delay(150);
+  }
+}
+
+void signal_player_turn() {
+  for (int i = 0; i < 2; ++i) {
+    digitalWrite(L_LED_PIN, HIGH);
+    digitalWrite(R_LED_PIN, HIGH);
+    (i == 0) ? play_note(NOTE_C6, 100) : play_note(NOTE_E6, 140);
+    digitalWrite(L_LED_PIN, LOW);
+    digitalWrite(R_LED_PIN, LOW);
   }
 }
 
@@ -229,8 +234,9 @@ void loop() {
   show_sequence(game_seq, level);
   delay(500);
 
+  signal_player_turn()
+
   // Player turn
-  play_turn_cue();
   int presses;
   bool round_won = player_turn(player_seq, game_seq, level, presses);
   delay(1000);
