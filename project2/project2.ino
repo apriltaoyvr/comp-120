@@ -102,41 +102,47 @@ void show_sequence(const int sequence[], int length) {
 }
 
 // Player logic
-bool player_turn(int player_seq[], const int game_seq[], int length, int &inputs) {
-  inputs = 0;
+void press_feedback(int button, int frequency, int delay) {
+  int led = button_to_led(button);
+
+  digitalWrite(led, HIGH);
+  play_note(frequency, delay);
+  digitalWrite(led, LOW);
+}
+
+void anti_debounce(int button) {
+  delay(50);
+  while (digitalRead(button) == HIGH) {}
+  delay(50);
+}
+
+bool player_turn(int player_seq[], const int game_seq[], int length, int &presses) {
+  presses = 0;
   unsigned long step_start = millis();
 
-  while (inputs < length) {
+  while (presses < length) {
     if (millis() - step_start >= 3000) {
       Serial.println("Timed out!");
       return false;
     }
 
-    int pressed = read_button();
-    if (pressed == 0) continue;
+    int button = read_button();
+    if (button == 0) continue;
 
-    player_seq[inputs] = pressed;
+    player_seq[presses] = button;
+    anti_debounce(button);
 
-    int led = button_to_led(pressed);
-    digitalWrite(led, HIGH);
+    if (button != game_seq[presses]) {
+      press_feedback(button, 200, 400);
+      presses++;
 
-    if (pressed != game_seq[inputs]) {
-      inputs++;
-      play_note(200, 400);
-      while (digitalRead(pressed) == HIGH) {}  // Safeguard
-      delay(50);
-
-      digitalWrite(led, LOW);
       return false;
     }
 
-    play_note(TWINKLE[inputs], 200);
-    digitalWrite(led, LOW);
-
-    inputs++;
-    delay(50);
-    while (digitalRead(pressed) == HIGH) {}
-    delay(50);
+    else {
+      press_feedback(button, TWINKLE[presses], 200);
+      presses++;
+    }
 
     step_start = millis();
   }
@@ -166,23 +172,28 @@ void print_sequences(const int player_seq[], const int game_seq[], int game_len,
   Serial.println(player_string);
 }
 
-void finish_round(bool is_won, int &level) {
-  if (is_won && level < MAX_LEVEL) {
+void finish_round(bool round_won, int &level) {
+  if (round_won && level < MAX_LEVEL) {
     player_win_tune();
     level++;
     Serial.print("Correct! Moving onto Level ");
     Serial.println(level);
-  } else {
-    if (is_won) {
-      play_intro_tune();
-      Serial.println("You win! Max level reached. Restarting.");
-    } else {
-      play_lose_tune();
-      Serial.println("Game Over!");
-      delay(300);
-    }
-    level = 1;
+    return;
   }
+
+  if (round_won) {
+    play_intro_tune();
+    Serial.println("You've won at Level ");
+    Serial.print(level);
+    Serial.println(".");
+    Serial.println("Restarting game...");
+  } else {
+    play_lose_tune();
+    Serial.print("Game Over! Finished at Level ");
+    Serial.println(level);
+  }
+
+  level = 1;
 }
 
 // ============================================================
@@ -209,25 +220,23 @@ void loop() {
   static int player_seq[MAX_LEVEL];
   static int level = 1;
 
-  // Start of turn
-  extend_sequence(game_seq, level);
-
+  // Start of round
   Serial.print("Level ");
   Serial.println(level);
   delay(800);
 
+  extend_sequence(game_seq, level);
   show_sequence(game_seq, level);
   delay(500);
-  play_turn_cue();
 
   // Player turn
-  int inputs;
-  bool is_won = player_turn(player_seq, game_seq, level, inputs);
+  play_turn_cue();
+  int presses;
+  bool round_won = player_turn(player_seq, game_seq, level, presses);
   delay(1000);
 
-  print_sequences(player_seq, game_seq, level, inputs);
-
-  finish_round(is_won, level);
-
+  // End of round
+  print_sequences(player_seq, game_seq, level, presses);
+  finish_round(round_won, level);
   delay(1000);
 }
