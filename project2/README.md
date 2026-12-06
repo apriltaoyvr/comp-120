@@ -1,12 +1,20 @@
 # Simon Says – Arduino Memory Game
 
+https://github.com/user-attachments/assets/f668b072-26d3-417b-9b6b-85ece760ba60
+
 ## Overview
 
 An Arduino Uno project for playing Simon Says by April Tao and Matthias Kriman Ferrari for COMP 120. Simon Says is a memory game where a player must remember a sequence of sounds/lights and repeat them using the buttons.
 
 [Simulation and diagram available on Tinkercad](https://www.tinkercad.com/things/ghYEF92IW6a-simon-says-real?sharecode=zjzLb3cPQN5TniulVLvnRaZwyIWn3DA_frfLQ2J1Tvk)
 
-## Game Instructions
+## Game 
+
+### Demo
+
+https://github.com/user-attachments/assets/48c12649-d487-44b0-8717-b69998bacd66
+
+### Instructions
 
 - The green LED (left) and red LED (right) will light up in a randomized sequence.
 - The length of the sequence is the same as the current level
@@ -19,9 +27,20 @@ An Arduino Uno project for playing Simon Says by April Tao and Matthias Kriman F
 - The player wins the game upon reaching the 20th level
   - After that, the game will restart from the first level
 
+
 ## Hardware
 
-![Circuit diagram of project](https://github.com/apriltaoyvr/comp-120/blob/main/project2/diagram.png)
+### Circuit
+
+#### Tinkercad Diagram
+
+![Circuit diagram of project](https://github.com/apriltaoyvr/comp-120/blob/main/project2/extra/circuit.png)
+
+#### In-Person
+
+<img width="2268" height="1625" alt="circuit-real" src="https://github.com/user-attachments/assets/8425d47a-5302-4f98-86b0-ae006b5ce462" />
+
+### Components
 
 | Name               | Quantity | Component        |
 | ------------------ | -------- | ---------------- |
@@ -33,14 +52,12 @@ An Arduino Uno project for playing Simon Says by April Tao and Matthias Kriman F
 | D1                 | 1        | Green LED        |
 | D2                 | 1        | Red LED          |
 
-### Power
 
-Pull-down arrangement.
+### Schematic
 
-- **5V pin** (red wire) connects to left **+ rail** of the breadboard
-- **GND** (black wire) connects to the left **−rail**
+![Schematic of project](https://github.com/apriltaoyvr/comp-120/blob/main/project2/extra/schematic.jpg)
 
-## Outputs
+### Outputs
 
 | Component    | Arduino pin (wire color) |
 | ------------ | ------------------------ |
@@ -48,10 +65,18 @@ Pull-down arrangement.
 | Red LED      | **Pin 11** (white)       |
 | Piezo buzzer | **Pin 6** (purple)       |
 
-## Inputs
+### Inputs
 
 | Component         | Arduino pin (wire color) |
 | ----------------- | ------------------------ |
 | Left push button  | **Pin 2** (blue)         |
 | Right push button | **Pin 4** (blue)         |
+
+
+### Power
+
+Pull-down arrangement.
+
+- **5V pin** (red wire) connects to left **+ rail** of the breadboard
+- **GND** (black wire) connects to the left **−rail**
 
