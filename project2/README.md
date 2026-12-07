@@ -83,3 +83,60 @@ Pull-down arrangement.
 
 - **5V pin** (red wire) connects to left **+ rail** of the breadboard
 - **GND** (black wire) connects to the left **−rail**
+
+## Program Design
+
+### Game Logic
+
+#### State
+
+- `game_seq[]`: holds the game's random sequence to memorize
+- `player_seq[]`: holds the player's button presses, which are compared to `game_seq[]` to determine if the player is correct
+- `level`: the current level of the game, starting at 1 and increasing to `MAX_LEVEL` (20)
+  - Also represents the number of steps in the current sequence
+- `presses`: the number of button presses the player has made in the current round
+  - Passed by reference to `player_turn()` to be modified as the player presses buttons
+  - Passed to `print_sequences()` as the length of the player's sequence to print
+- `round_won`: a boolean indicating whether the player won the current round
+  - Set by `player_turn()` and used by `finish_round()` to determine whether to increment the level or end the game
+
+#### Functions
+
+- `extend_sequence(game_seq, level)`: adds a new random step to the sequence
+  - Each step is stored as the **button's pin number**, so input from `read_button()` can be compared directly with the game sequence. 
+  - `extend_sequence()` only writes the newest step
+  - Earlier steps persist because `game_seq[]` in `loop()` is `static`
+- `show_sequence(game_seq, level)`: plays the sequence of lights and sounds for the player to memorize
+- `signal_player_turn()`: flashes both LEDs and plays two high notes to signal the player to start their turn
+- `player_turn(player_seq, game_seq, level, presses)`: waits for the player to press buttons, fills `player_seq` with their presses, and compares it to `game_seq`
+  - Returns true if the player successfully repeated the sequence, false if they made a mistake or timed out
+- `finish_round(level, round_won)`: handles the end of the round, updating the level and printing the result to the serial monitor
+
+### Convenience
+
+- `button_to_led(int button)`: returns the corresponding LED pin for a given button pin
+- `read_button()`: returns the pin number of the button pressed or 0 if no button is pressed
+ - Used in `player_turn()` to read the player's button presses and to manage the player turn loop
+
+### Input handling
+
+Used in `player_turn()` to read the player's button presses.
+
+- `press_feedback(int button, int frequency, int delay)`: plays a note and flashes the corresponding LED for the button pressed
+- `anti_debounce()`: waits 50 ms, waits for release, then waits another 50 ms
+  - Prevents one physical press from being counted multiple times
+
+### Sound
+
+- Globals constants for different notes used in the game (e.g. `NOTE_C4`, `NOTE_D4`, etc.)
+  - `TWINKLE[]` contains the sequence of notes for *Twinkle, Twinkle Little Star* 
+- `play_note(int frequency, int duration_ms)`: plays a note of the given frequency for the given duration with an additional 30 ms delay
+- play_intro_tune(): plays the first 8 notes of *Twinkle, Twinkle Little Star*
+  - plays at the start of the game and after the game (level 20) is won 
+- player_win_tune(): a 4 note sequence to indicate the player has won the round
+- play_lose_tune(): a 4 note sequence to indicate the player has lost the game
+- `show_sequence()`: Plays a note of *Twinkle, Twinkle Little Star* for each step in the sequence
+  - Pitch follows the step's **position**, not its side. 
+- `player_turn()`: correct presses replay the same melody and a wrong press gives a 200 Hz buzz
+- `signal_player_turn()`:  both LEDs flash with two high notes
+
